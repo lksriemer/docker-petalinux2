@@ -1,7 +1,7 @@
 # SPDX-FileCopyrightText: 2021-2023, Carles Fernandez-Prades <carles.fernandez@cttc.es>
 # SPDX-License-Identifier: MIT
 
-FROM ubuntu:18.04
+FROM ubuntu:22.04
 
 LABEL version="3.0" description="Geniux builder" maintainer="carles.fernandez@cttc.es"
 
@@ -21,11 +21,12 @@ RUN apt-get update && DEBIAN_FRONTEND=noninteractive apt-get install -y -q \
   dbus \
   dbus-x11 \
   debianutils \
+  dnsutils \
   diffstat \
   expect \
   flex \
   fonts-droid-fallback \
-  fonts-ubuntu-font-family-console \
+  fonts-ubuntu-console \
   gawk \
   gcc-multilib \
   git \
@@ -44,7 +45,7 @@ RUN apt-get update && DEBIAN_FRONTEND=noninteractive apt-get install -y -q \
   libglib2.0-dev \
   libgtk2.0-0 \
   libjpeg62-dev \
-  libpython3.8-dev \
+  libpython2-dev \
   libncurses5-dev \
   libnss3-dev \
   libreadline-dev \
@@ -53,6 +54,7 @@ RUN apt-get update && DEBIAN_FRONTEND=noninteractive apt-get install -y -q \
   libsqlite3-dev \
   libssl-dev \
   libswt-gtk-4-jni \
+  libtinfo5 \
   libtool \
   libtool-bin \
   locales \
@@ -62,8 +64,10 @@ RUN apt-get update && DEBIAN_FRONTEND=noninteractive apt-get install -y -q \
   net-tools \
   pax \
   pkg-config \
-  pylint3 \
-  python \
+  pylint \
+  python-is-python3 \
+  python2 \
+  2to3 \
   python3 \
   python3-pexpect \
   python3-pip \
@@ -76,7 +80,7 @@ RUN apt-get update && DEBIAN_FRONTEND=noninteractive apt-get install -y -q \
   texinfo \
   tftpd \
   tofrodos \
-  ttf-ubuntu-font-family \
+  fonts-freefont-ttf \
   u-boot-tools \
   ubuntu-gnome-default-settings \
   unzip \
@@ -101,7 +105,7 @@ RUN locale-gen en_US.UTF-8 && update-locale
 # Build and install Python 3.11, required by repo
 RUN wget https://www.python.org/ftp/python/3.11.4/Python-3.11.4.tgz \
   && tar -xf Python-3.11.*.tgz && cd Python-3.11.*/ \
-  && ./configure --enable-optimizations && make && make altinstall \
+  && ./configure --enable-optimizations && make -j"$(nproc)" && make altinstall \
   && cd .. && rm Python-3.11.*.tgz && rm -rf Python-3.11.*/
 
 # make a petalinux user
